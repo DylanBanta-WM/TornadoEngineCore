@@ -1,5 +1,9 @@
 # Tornado Engine
 
+## Use AI While Protecting Student Data Privacy With Tornado Engine
+
+[![Use AI While Protecting Student Data Privacy With Tornado Engine](https://img.youtube.com/vi/Vk5jdKQ9ak0/maxresdefault.jpg)](https://youtu.be/Vk5jdKQ9ak0)
+
 Tools for school IT teams, built privacy first.
 
 AI coding tools like Claude Code, Codex and Copilot read the files around them for context. On a school district's server, those files can include student names, emails and passwords, which would then be sent to the AI company. Tornado Engine lets a district build its own tools with AI without that happening.
