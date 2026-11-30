@@ -84,6 +84,21 @@ class DistrictBranch
     {
         $this->record(__('Changes made on this server before updating to :tag', ['tag' => $tag]));
 
+        // Core rewrites its own files on each server (docker/modules.yml), and git won't rebase over uncommitted
+        // changes, so they're put aside meanwhile and back afterwards, whatever happens.
+        $stashed = $this->stashServerFiles();
+        try {
+            return $this->replay($tag, $anyway);
+        } finally {
+            if ($stashed) {
+                $this->restoreServerFiles();
+            }
+        }
+    }
+
+    /** @return list<string> */
+    private function replay(string $tag, bool $anyway): array
+    {
         $base = trim($this->git(['merge-base', 'HEAD', $tag]));
         $commits = $this->commits($base);
         if ($commits === []) {
@@ -249,6 +264,29 @@ class DistrictBranch
         if (array_filter($changed, fn ($line) => ! str_contains($line, "'version'")) === []) {
             $this->git(['reset', '-q', 'HEAD', '--', $file]);
             $this->git(['checkout', '--', $file]);
+        }
+    }
+
+    /** Puts aside uncommitted changes to the server's own files; whether there were any. */
+    private function stashServerFiles(): bool
+    {
+        // Only the ones that changed: git refuses to stash a file it doesn't know.
+        $changed = array_filter(explode("\n", trim($this->git(['diff', 'HEAD', '--name-only', '--', ...self::SERVER_FILES]))));
+        if ($changed === []) {
+            return false;
+        }
+
+        return $this->run(['stash', 'push', '-q', '-m', 'Core\'s own files, during an update', '--', ...$changed])->successful();
+    }
+
+    /** Brings them back. If the new version changed them too, its copy stays: Core writes them again after updating. */
+    private function restoreServerFiles(): void
+    {
+        if (! $this->run(['stash', 'pop', '-q'])->successful()) {
+            $this->run(['reset', '-q', 'HEAD', '--', ...self::SERVER_FILES]);
+            $this->run(['reset', '-q', 'HEAD', '--', ...self::SERVER_FILES]);
+            $this->run(['checkout', 'HEAD', '--', ...self::SERVER_FILES]);
+            $this->run(['stash', 'drop', '-q']);
         }
     }
 

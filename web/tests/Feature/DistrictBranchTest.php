@@ -144,6 +144,33 @@ class DistrictBranchTest extends TestCase
         $this->assertStringContainsString('Our greeting', $this->git('log', '--format=%s', 'district-before-1.1.0'));
     }
 
+    public function test_core_rewriting_its_own_files_is_not_a_clash(): void
+    {
+        $this->write('web/app/Greeting.php', $this->lines('Hello, district'));
+        $this->branch()->record('Our greeting');
+        $this->release('v1.1.0', fn () => $this->write('web/app/Other.php', "<?php\n\nreturn 'newer';\n"));
+        $this->write('docker/modules.yml', "# written by Core on this server\n");
+
+        $this->assertSame([], $this->branch()->update('v1.1.0', anyway: false));
+
+        $this->assertStringContainsString('newer', $this->read('web/app/Other.php'));
+        $this->assertSame($this->lines('Hello, district'), $this->read('web/app/Greeting.php'));
+        $this->assertSame("# written by Core on this server\n", $this->read('docker/modules.yml'), 'back as it was, still not committed');
+        $this->assertSame(['Our greeting'], array_column($this->branch()->commits(), 'message'));
+        $this->assertSame('', trim($this->git('stash', 'list')));
+
+        // Anyway, too: the new version, the changes that fit, and the server's files as they were.
+        $this->write('web/app/Greeting.php', $this->lines('Hello, again'));
+        $this->branch()->record('Our second greeting');
+        $this->release('v1.2.0', fn () => $this->write('web/app/Greeting.php', $this->lines('Hello, world')));
+        $this->write('docker/modules.yml', "# written by Core on this server\n");
+        $stashes = $this->git('stash', 'list');
+        $this->assertSame(['Our greeting', 'Our second greeting'], $this->branch()->update('v1.2.0', anyway: true));
+        $this->assertSame($this->lines('Hello, world'), $this->read('web/app/Greeting.php'));
+        $this->assertSame("# written by Core on this server\n", $this->read('docker/modules.yml'));
+        $this->assertSame($stashes, $this->git('stash', 'list'));
+    }
+
     public function test_a_chats_changes_can_be_undone(): void
     {
         $this->write('web/app/Greeting.php', $this->lines('Hello, district'));
