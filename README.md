@@ -2,7 +2,7 @@
 
 ## Use AI While Protecting Student Data Privacy With Tornado Engine
 
-[![Use AI While Protecting Student Data Privacy With Tornado Engine](https://img.youtube.com/vi/Vk5jdKQ9ak0/maxresdefault.jpg)](https://youtu.be/Vk5jdKQ9ak0)
+[![Use AI While Protecting Student Data Privacy With Tornado Engine](.github/readme-video.jpg)](https://youtu.be/Vk5jdKQ9ak0)
 
 Tools for school IT teams, built privacy first.
 
