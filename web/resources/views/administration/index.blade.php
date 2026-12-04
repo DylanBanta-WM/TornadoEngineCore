@@ -88,6 +88,28 @@
 
     @endif
 
+    @if ($domain && in_array('google', $methods, true))
+    <x-settings-card :title="__('Outside accounts')" :saved="session('status') === 'allowed'">
+        <form method="POST" action="{{ route('administration.google.allowed') }}" class="space-y-4">
+            @csrf
+            <p>{{ __('People outside :domain can sign in with Google if their domain or address is listed here. They still need to be added under Users and roles.', ['domain' => $domain]) }}</p>
+            <div>
+                <x-input-label for="domains" :value="__('Allowed domains (one per line)')" />
+                <textarea id="domains" name="domains" rows="3" class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500">{{ old('domains', implode("\n", $allowedDomains)) }}</textarea>
+                <x-input-error :messages="$errors->get('domains')" class="mt-2" />
+            </div>
+            <div>
+                <x-input-label for="emails" :value="__('Allowed individual addresses (one per line)')" />
+                <textarea id="emails" name="emails" rows="3" class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500">{{ old('emails', implode("\n", $allowedEmails)) }}</textarea>
+                <x-input-error :messages="$errors->get('emails')" class="mt-2" />
+            </div>
+            <div class="flex justify-end">
+                <x-primary-button>{{ __('Save') }}</x-primary-button>
+            </div>
+        </form>
+    </x-settings-card>
+    @endif
+
     @if (in_array('microsoft', $methods, true) || $microsoftConfigured)
     <x-settings-card :title="__('Microsoft sign-in')" :saved="session('status') === 'microsoft'">
         <p>{!! __('Redirect URI: :uri', ['uri' => '<code class="'.$code.'">'.e($microsoftCallbackUrl).'</code>']) !!}</p>

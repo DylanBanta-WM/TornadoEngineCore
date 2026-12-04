@@ -36,11 +36,13 @@ class GoogleController extends Controller
         $raw = $account->getRaw();
         $domain = GoogleSignIn::domain();
 
-        if (! ($raw['email_verified'] ?? false) || strcasecmp($raw['hd'] ?? '', $domain) !== 0) {
+        $email = strtolower($account->getEmail());
+        $fromSchool = strcasecmp($raw['hd'] ?? '', $domain) === 0;
+
+        if (! ($raw['email_verified'] ?? false) || ! ($fromSchool || GoogleSignIn::allows($email))) {
             return $this->failed(__('Sign in with a :domain account.', ['domain' => $domain]));
         }
 
-        $email = strtolower($account->getEmail());
         $user = User::where('google_id', $account->getId())->first()
             ?? User::where('email', $email)->whereNull('google_id')->first();
 

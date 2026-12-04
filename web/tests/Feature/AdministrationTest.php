@@ -156,7 +156,7 @@ class AdministrationTest extends TestCase
         $this->assertSame('sk-ant-api03-new', Setting::getSecret('harness.claude_credential'));
     }
 
-    public function test_the_dns_guide_moves_to_docs_after_setup(): void
+    public function test_the_dns_guide_moves_to_help_after_setup(): void
     {
         if (! Route::has('docs.show')) {
             $this->get('/dns-setup')->assertOk()->assertSee('Set up DNS and HTTPS');
@@ -164,7 +164,7 @@ class AdministrationTest extends TestCase
             return;
         }
 
-        $this->get('/dns-setup')->assertRedirect('/docs/dns-setup');
+        $this->get('/dns-setup')->assertRedirect('/help/dns-setup');
     }
 
     public function test_settings_are_at_settings_and_the_old_addresses_lead_there(): void

@@ -10,7 +10,7 @@ use Illuminate\View\View;
 class DnsSetupController extends Controller
 {
     /**
-     * The DNS and HTTPS guide. Public during first-time setup; afterwards it lives in Docs.
+     * The DNS and HTTPS guide. Public during first-time setup; afterwards it lives in Help.
      */
     public function __invoke(): View|RedirectResponse
     {

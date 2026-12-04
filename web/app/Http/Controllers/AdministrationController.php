@@ -25,6 +25,8 @@ class AdministrationController extends Controller
             'cards' => $administration->cards(),
             'address' => Setup::address(),
             'domain' => GoogleSignIn::domain(),
+            'allowedDomains' => GoogleSignIn::allowedDomains(),
+            'allowedEmails' => GoogleSignIn::allowedEmails(),
             'clientId' => Setting::get('google.client_id'),
             'callbackUrl' => GoogleSignIn::callbackUrl(),
             'methods' => SignIn::methods(),
@@ -99,6 +101,30 @@ class AdministrationController extends Controller
         Settings::saveGoogle($data);
 
         return redirect()->route('administration')->with('status', 'google');
+    }
+
+    public function allowed(Request $request): RedirectResponse
+    {
+        $split = fn (?string $text) => array_values(array_filter(array_map(
+            fn ($v) => strtolower(trim($v, " \t\n\r,;@")), preg_split('/[\s,;]+/', (string) $text)
+        )));
+        $domains = $split($request->input('domains'));
+        $emails = $split($request->input('emails'));
+
+        foreach ($domains as $d) {
+            if (! preg_match('/^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/', $d)) {
+                return back()->withErrors(['domains' => __(':value isn\'t a domain like example.org.', ['value' => $d])])->withInput();
+            }
+        }
+        foreach ($emails as $e) {
+            if (! filter_var($e, FILTER_VALIDATE_EMAIL)) {
+                return back()->withErrors(['emails' => __(':value isn\'t an email address.', ['value' => $e])])->withInput();
+            }
+        }
+
+        GoogleSignIn::saveAllowed($domains, $emails);
+
+        return redirect()->route('administration')->with('status', 'allowed');
     }
 
     public function harness(): RedirectResponse

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "464bdacd1192166ab900dfbb998e06b2",
+    "content-hash": "83feaa88f72a67f5e042a3a988872535",
     "packages": [
         {
             "name": "anthropic-ai/sdk",
@@ -6854,16 +6854,16 @@
         },
         {
             "name": "tornado-engine/access",
-            "version": "v0.12.0",
+            "version": "v0.13.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/DylanBanta-WM/TornadoEngine-Access.git",
-                "reference": "2024a900e83b1c123edc786fbf83780e372370ac"
+                "reference": "1c087ad73c17ff1985f987ae50d0b386459403b2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Access/zipball/2024a900e83b1c123edc786fbf83780e372370ac",
-                "reference": "2024a900e83b1c123edc786fbf83780e372370ac",
+                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Access/zipball/1c087ad73c17ff1985f987ae50d0b386459403b2",
+                "reference": "1c087ad73c17ff1985f987ae50d0b386459403b2",
                 "shasum": ""
             },
             "require": {
@@ -6881,7 +6881,7 @@
                     "core-module": true
                 },
                 "branch-alias": {
-                    "dev-main": "0.12.x-dev"
+                    "dev-main": "0.13.x-dev"
                 }
             },
             "autoload": {
@@ -6896,9 +6896,9 @@
             "description": "Tornado Engine core-module: users, roles, and which pages each person can see.",
             "support": {
                 "issues": "https://github.com/DylanBanta-WM/TornadoEngine-Access/issues",
-                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Access/tree/v0.12.0"
+                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Access/tree/v0.13.1"
             },
-            "time": "2026-11-30T13:33:21+00:00"
+            "time": "2026-12-04T14:46:14+00:00"
         },
         {
             "name": "tornado-engine/broker",
@@ -6952,16 +6952,16 @@
         },
         {
             "name": "tornado-engine/chat",
-            "version": "v0.23.0",
+            "version": "v0.23.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/DylanBanta-WM/TornadoEngine-Chat.git",
-                "reference": "6c97497b73c1cda74f1d78fd81b14220f751bf4d"
+                "reference": "d67ad04b89ae3ed54328483e512dad0356b12bb1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Chat/zipball/6c97497b73c1cda74f1d78fd81b14220f751bf4d",
-                "reference": "6c97497b73c1cda74f1d78fd81b14220f751bf4d",
+                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Chat/zipball/d67ad04b89ae3ed54328483e512dad0356b12bb1",
+                "reference": "d67ad04b89ae3ed54328483e512dad0356b12bb1",
                 "shasum": ""
             },
             "require": {
@@ -6996,9 +6996,9 @@
             "description": "Tornado Engine core-module: talk with Claude from the website, and have it build new tools as modules.",
             "support": {
                 "issues": "https://github.com/DylanBanta-WM/TornadoEngine-Chat/issues",
-                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Chat/tree/v0.23.0"
+                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Chat/tree/v0.23.1"
             },
-            "time": "2026-11-24T16:47:46+00:00"
+            "time": "2026-12-04T13:01:44+00:00"
         },
         {
             "name": "tornado-engine/cron",
@@ -7050,16 +7050,16 @@
         },
         {
             "name": "tornado-engine/docs",
-            "version": "v0.5.2",
+            "version": "v0.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/DylanBanta-WM/TornadoEngine-Docs.git",
-                "reference": "a835474f77a23448e39d727b1cbcf314c9b5e63b"
+                "reference": "f7c0d2b7daaa12b4643882a6299d195b5fc2ba5d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Docs/zipball/a835474f77a23448e39d727b1cbcf314c9b5e63b",
-                "reference": "a835474f77a23448e39d727b1cbcf314c9b5e63b",
+                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Docs/zipball/f7c0d2b7daaa12b4643882a6299d195b5fc2ba5d",
+                "reference": "f7c0d2b7daaa12b4643882a6299d195b5fc2ba5d",
                 "shasum": ""
             },
             "require": {
@@ -7070,13 +7070,13 @@
             "extra": {
                 "tornado": {
                     "core": ">=0.3",
-                    "name": "Docs",
+                    "name": "Help",
                     "prompt": "Help pages: $docs->add(...).",
                     "provider": "TornadoEngine\\Docs\\DocsServiceProvider",
                     "core-module": true
                 },
                 "branch-alias": {
-                    "dev-main": "0.5.x-dev"
+                    "dev-main": "0.6.x-dev"
                 }
             },
             "autoload": {
@@ -7088,12 +7088,12 @@
             "license": [
                 "MIT"
             ],
-            "description": "Tornado Engine core-module: documentation pages in Administration. Other modules add their own docs.",
+            "description": "Tornado Engine core-module: Help, the guides for setting up and using Tornado Engine. Other modules add their own help pages.",
             "support": {
                 "issues": "https://github.com/DylanBanta-WM/TornadoEngine-Docs/issues",
-                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Docs/tree/v0.5.2"
+                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Docs/tree/v0.6.0"
             },
-            "time": "2026-11-17T19:41:35+00:00"
+            "time": "2026-12-04T13:01:35+00:00"
         },
         {
             "name": "tornado-engine/module-finder",

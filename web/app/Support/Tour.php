@@ -60,7 +60,7 @@ class Tour
                 ]),
                 'link' => [['docs.show', 'sharing-modules'], __('Sharing a module')],
             ],
-            'docs-menu' => self::menu('docs.index', __('Docs: guides for setting up and using Tornado Engine.')),
+            'docs-menu' => self::menu('docs.index', __('Help: guides for setting up and using Tornado Engine.')),
             'docs' => [
                 'route' => 'docs.index',
                 'text' => __('Modules add their own guides here too.'),

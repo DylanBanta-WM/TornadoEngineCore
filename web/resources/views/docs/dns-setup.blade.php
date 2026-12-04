@@ -1,4 +1,4 @@
-{{-- The DNS and HTTPS guide. Shown at /dns-setup during first-time setup and in the Docs module afterwards. --}}
+{{-- The DNS and HTTPS guide. Shown at /dns-setup during first-time setup and in Help afterwards. --}}
 @php
     $link = 'font-medium text-indigo-600 dark:text-indigo-400 underline';
     $code = 'rounded bg-gray-100 dark:bg-gray-900 px-1 py-0.5 font-mono text-[13px] text-gray-900 dark:text-gray-100';

@@ -25,6 +25,7 @@ Route::middleware(['auth', 'can:administration'])->group(function () {
 Route::middleware(['auth', 'can:administration'])->prefix('administration')->group(function () {
     Route::post('/address', [AdministrationController::class, 'address'])->name('administration.address');
     Route::post('/google', [AdministrationController::class, 'google'])->name('administration.google');
+    Route::post('/google/allowed', [AdministrationController::class, 'allowed'])->name('administration.google.allowed');
     Route::post('/signin', [AdministrationController::class, 'signin'])->name('administration.signin');
     Route::post('/microsoft', [AdministrationController::class, 'microsoft'])->name('administration.microsoft');
     Route::post('/harness', [AdministrationController::class, 'harness'])->name('administration.harness');

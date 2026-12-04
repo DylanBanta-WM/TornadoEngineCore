@@ -56,14 +56,14 @@ class TourTest extends TestCase
         $tour = $this->step($admin, 'next', '/dashboard');
         $this->assertSame('modules', $tour['key']);
         $this->assertContains('Made a module other districts could use? Share it.', $tour['lines']);
-        $this->assertSame(['url' => url('/docs/sharing-modules'), 'label' => 'Sharing a module'], $tour['link']);
+        $this->assertSame(['url' => url('/help/sharing-modules'), 'label' => 'Sharing a module'], $tour['link']);
 
         $this->assertSame('modules-menu', $this->step($admin, 'back', '/modules')['key']);
         $this->step($admin, 'next', '/dashboard');
 
         $this->assertSame('docs-menu', $this->step($admin, 'next', '/modules')['key']);
         $this->assertSame('docs', $this->step($admin, 'next', '/dashboard')['key']);
-        $this->assertSame('chat-menu', $this->step($admin, 'next', '/docs')['key']);
+        $this->assertSame('chat-menu', $this->step($admin, 'next', '/help')['key']);
         $this->assertSame('chat', $this->step($admin, 'next', '/dashboard')['key']);
 
         // The bell last.
