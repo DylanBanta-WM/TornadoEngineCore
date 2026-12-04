@@ -23,7 +23,7 @@ class Updater
         $this->done = 0;
         // What finish() runs is 4 more steps (containers, migrations, styles, caches).
         $this->total = 4 + match ($job->kind) {
-            'core' => 7,
+            'core', 'release' => 7,
             'customize' => 3,
             'official', 'undo' => 1,
             'remove' => $job->delete_data ? 2 : 1,
@@ -35,6 +35,7 @@ class Updater
         try {
             match ($job->kind) {
                 'core' => $this->core($job, $notes),
+                'release' => $this->release($job, $notes),
                 'undo' => $this->undo($job),
                 'customize' => $this->customize($job),
                 'official' => $this->official($job),
@@ -50,6 +51,63 @@ class Updater
             $job->addToLog("\n".$e->getMessage()."\n");
             $job->update(['status' => 'failed', 'notes' => $notes, 'finished_at' => now()]);
         }
+    }
+
+    /**
+     * Releases this site's changes to Core or a customized module (see Release), then moves the site onto the new
+     * version: Composer for Core, the working copy's link for a module.
+     */
+    private function release(UpdateJob $job, array &$notes): void
+    {
+        $core = ! $job->package;
+        if (! $core) {
+            $this->checkPackage($job);
+        }
+        $folder = $core ? null : (DistrictBranch::copies()[$job->package] ?? self::workingCopy($job->package));
+        if (! $core && ! $folder) {
+            throw new RuntimeException(__(':package has no working copy in web/modules, so there\'s nothing of this site\'s to release.', ['package' => $job->package]));
+        }
+        $repo = $core ? config('tornado.repository_path') : DistrictBranch::modules($folder);
+        $credentials = app()->bound(GitCredentials::class) ? app(GitCredentials::class) : null;
+
+        $release = new Release($repo, $job, $credentials);
+        $tag = $release->publish();
+        $version = ltrim($tag, 'v');
+        $job->update(['version' => $version]);
+        $job->addToLog(__('Released :tag. Moving this site onto it.', ['tag' => $tag])."\n");
+
+        $district = app(DistrictBranch::class, ['repo' => $repo]);
+        try {
+            $district->released($tag, $release->leftover());
+        } finally {
+            $district->remember($core ? null : $job->package);
+        }
+
+        if (! $core) {
+            DistrictBranch::saveSetAside($job->package, null);
+            $this->link($job, $folder, $version);
+
+            return;
+        }
+        DistrictBranch::saveSetAside('core', null);
+        if (is_file(config('tornado.updater.composer_local') ?? base_path('composer.local.json'))) {
+            $this->step($job, ['composer', 'update', '--no-interaction', '--no-progress', '--ignore-platform-req=ext-*'], ['COMPOSER' => 'composer.local.json']);
+        } else {
+            $this->step($job, ['composer', 'install', '--no-interaction', '--no-progress', '--ignore-platform-req=ext-*']);
+        }
+    }
+
+    /** A module's git working copy in web/modules (for example one cloned to work on before Core 0.40), if there is one. */
+    private static function workingCopy(string $package): ?string
+    {
+        foreach (glob(DistrictBranch::modules('*/composer.json')) ?: [] as $file) {
+            $composer = json_decode((string) file_get_contents($file), true);
+            if (strtolower((string) ($composer['name'] ?? '')) === $package && is_dir(dirname($file).'/.git')) {
+                return basename(dirname($file));
+            }
+        }
+
+        return null;
     }
 
     private function module(UpdateJob $job): void

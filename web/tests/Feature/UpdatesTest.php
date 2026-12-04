@@ -316,4 +316,29 @@ class UpdatesTest extends TestCase
 
         $this->actingAs(User::factory()->create())->post('/administration/updates/anyway', ['version' => '0.8.0'])->assertForbidden();
     }
+
+    public function test_people_who_can_release_get_a_release_button_for_your_changes(): void
+    {
+        Setting::put('district.commits', json_encode(['base' => 'v0.7.0', 'commits' => [['hash' => 'a1', 'message' => 'Changes made by Chat (run 12)', 'date' => now()->toIso8601String()]]]));
+        $admin = $this->admin();
+
+        // Without the GitHub module, there's no way to release.
+        $this->actingAs($admin)->get('/settings/updates')->assertDontSee('Release these changes');
+        $this->actingAs($admin)->post('/administration/district/release', ['level' => 'patch', 'message' => 'Hi'])->assertForbidden();
+
+        $this->app->instance(\App\Updates\GitCredentials::class, new class implements \App\Updates\GitCredentials
+        {
+            public function header(UpdateJob $job, string $url): ?string { return null; }
+
+            public function canRelease(?string $package): bool { return $package === null; }
+
+            public function name(UpdateJob $job): ?string { return null; }
+        });
+        $this->actingAs($admin)->get('/settings/updates')->assertSee('Release these changes');
+        $this->actingAs($admin)->post('/administration/district/release', ['level' => 'minor', 'message' => 'Greetings say hi'])->assertSessionHas('district_status');
+
+        $job = UpdateJob::latest('id')->first();
+        $this->assertSame(['release', null, 'minor', 'Greetings say hi', $admin->id], [$job->kind, $job->package, $job->version, $job->message, $job->user_id]);
+        $this->assertSame('Release Core', $job->label());
+    }
 }

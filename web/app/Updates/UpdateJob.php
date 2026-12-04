@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class UpdateJob extends Model
 {
-    protected $fillable = ['kind', 'package', 'version', 'repository', 'install', 'delete_data', 'anyway', 'status', 'progress', 'log', 'notes', 'user_id', 'finished_at', 'opened_at'];
+    protected $fillable = ['kind', 'package', 'version', 'repository', 'message', 'install', 'delete_data', 'anyway', 'status', 'progress', 'log', 'notes', 'user_id', 'finished_at', 'opened_at'];
 
     public static function queue(string $kind, string $version, ?string $package = null, ?string $repository = null, bool $install = false): self
     {
@@ -29,6 +29,22 @@ class UpdateJob extends Model
             'repository' => $repository,
             'install' => $install,
             'user_id' => auth()->id(),
+        ]);
+    }
+
+    /**
+     * Releases this site's changes to Core (no package) or to a module it customized: pushed to the official
+     * repository's main branch as a new version (level patch or minor), then the site moves onto that version.
+     */
+    public static function release(?string $package, string $level, string $message, ?int $userId = null): self
+    {
+        return self::create([
+            'kind' => 'release',
+            'status' => 'queued',
+            'package' => $package,
+            'version' => $level,
+            'message' => $message,
+            'user_id' => $userId ?? auth()->id(),
         ]);
     }
 
@@ -79,6 +95,9 @@ class UpdateJob extends Model
         return match ($this->kind) {
             'core' => __('Tornado Engine Core :version', ['version' => $this->version]),
             'undo' => __('Undo Chat\'s changes'),
+            'release' => preg_match('/^\d/', (string) $this->version)
+                ? __('Release :name :version', ['name' => $this->package ?: __('Core'), 'version' => $this->version])
+                : __('Release :name', ['name' => $this->package ?: __('Core')]),
             'customize' => __('Customize :package', ['package' => $this->package]),
             'official' => __(':package back to its official version', ['package' => $this->package]),
             'remove' => $this->delete_data

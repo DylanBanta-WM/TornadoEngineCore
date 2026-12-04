@@ -6952,16 +6952,16 @@
         },
         {
             "name": "tornado-engine/chat",
-            "version": "v0.23.1",
+            "version": "v0.24.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/DylanBanta-WM/TornadoEngine-Chat.git",
-                "reference": "d67ad04b89ae3ed54328483e512dad0356b12bb1"
+                "reference": "716a6f5e35647c59a9175446e49ddc9c306a1a6d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Chat/zipball/d67ad04b89ae3ed54328483e512dad0356b12bb1",
-                "reference": "d67ad04b89ae3ed54328483e512dad0356b12bb1",
+                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Chat/zipball/716a6f5e35647c59a9175446e49ddc9c306a1a6d",
+                "reference": "716a6f5e35647c59a9175446e49ddc9c306a1a6d",
                 "shasum": ""
             },
             "require": {
@@ -6981,7 +6981,7 @@
                     "core-module": true
                 },
                 "branch-alias": {
-                    "dev-main": "0.23.x-dev"
+                    "dev-main": "0.24.x-dev"
                 }
             },
             "autoload": {
@@ -6996,9 +6996,9 @@
             "description": "Tornado Engine core-module: talk with Claude from the website, and have it build new tools as modules.",
             "support": {
                 "issues": "https://github.com/DylanBanta-WM/TornadoEngine-Chat/issues",
-                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Chat/tree/v0.23.1"
+                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Chat/tree/v0.24.0"
             },
-            "time": "2026-12-04T13:01:44+00:00"
+            "time": "2026-12-04T15:06:36+00:00"
         },
         {
             "name": "tornado-engine/cron",

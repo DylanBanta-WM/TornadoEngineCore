@@ -96,6 +96,32 @@ class DistrictBranch
         }
     }
 
+    /**
+     * After this site's changes were released as $tag: moves onto it, with only what wasn't released ($leftover, a
+     * patch) kept as a district change. The commits before are kept in a backup branch.
+     */
+    public function released(string $tag, string $leftover = ''): void
+    {
+        $this->git(['branch', '-f', self::BRANCH.'-before-'.ltrim($tag, 'v'), 'HEAD']);
+        $stashed = $this->stashServerFiles();
+        try {
+            $this->git(['checkout', '-q', '-B', self::BRANCH, $tag]);
+            if (trim($leftover) !== '') {
+                $file = tempnam(sys_get_temp_dir(), 'kept');
+                file_put_contents($file, $leftover);
+                $applied = $this->run(['apply', '--index', $file])->successful();
+                @unlink($file);
+                if ($applied) {
+                    $this->git(['commit', '-q', '-m', __('Changes kept on this server (not released)')]);
+                }
+            }
+        } finally {
+            if ($stashed) {
+                $this->restoreServerFiles();
+            }
+        }
+    }
+
     /** @return list<string> */
     private function replay(string $tag, bool $anyway): array
     {
@@ -140,6 +166,10 @@ class DistrictBranch
     {
         $summary = ['base' => $this->officialBase(), 'commits' => $this->commits()];
         if ($package === null) {
+            // How many could be released: not the ones that only change the server's own files (see Release).
+            $summary['releasable'] = $summary['base'] === null ? 0 : count(array_filter(explode("\n", trim(
+                $this->run(['log', '--format=%H', "{$summary['base']}..HEAD", '--', ...Release::corePathspecs()])->output())
+            )));
             Setting::put('district.commits', json_encode($summary));
 
             return;

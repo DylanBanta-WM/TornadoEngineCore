@@ -12,6 +12,7 @@
         $parts[$target]['held'] = $job && $job->status === 'failed' && str_contains((string) $job->log, 'clash with') ? $job : null;
         $parts[$target]['set_aside'] = $setAside[$target] ?? null;
     }
+    $credentials = app()->bound(\App\Updates\GitCredentials::class) ? app(\App\Updates\GitCredentials::class) : null;
     $parts = array_filter($parts, fn ($part) => $part['package'] || $part['commits'] || $part['held'] || $part['set_aside']);
 @endphp
 
@@ -74,6 +75,28 @@
                             </li>
                         @endforeach
                     </ul>
+                    @if ($credentials?->canRelease($part['package']))
+                        <details class="rounded-md border border-gray-200 dark:border-gray-700 px-4 py-3">
+                            <summary class="cursor-pointer font-medium text-gray-900 dark:text-gray-100">{{ __('Release these changes') }}</summary>
+                            <form method="POST" action="{{ route('administration.district.release') }}" class="mt-3 space-y-3">
+                                @csrf
+                                @if ($part['package'])
+                                    <input type="hidden" name="package" value="{{ $part['package'] }}">
+                                @endif
+                                <div>
+                                    <x-input-label for="release-message-{{ $target }}" :value="__('What changed (one line)')" />
+                                    <x-text-input id="release-message-{{ $target }}" name="message" class="mt-1 block w-full" maxlength="200" required />
+                                </div>
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <select name="level" class="rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
+                                        <option value="patch">{{ __('Patch: fixes and wording') }}</option>
+                                        <option value="minor">{{ __('Minor: new features') }}</option>
+                                    </select>
+                                    <x-primary-button>{{ __('Release') }}</x-primary-button>
+                                </div>
+                            </form>
+                        </details>
+                    @endif
                 @elseif ($part['package'])
                     <p class="text-gray-600 dark:text-gray-400">{{ __('Customized from :base, in web/modules/:folder. No changes yet.', ['base' => ltrim((string) $part['base'], 'v'), 'folder' => $part['folder']]) }}</p>
                 @endif

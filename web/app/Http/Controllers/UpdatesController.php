@@ -72,6 +72,21 @@ class UpdatesController extends Controller
         return back()->with('district_status', __('Installing :name :version. Changes that clash will be set aside.', ['name' => $package ?? __('Core'), 'version' => $data['version']]));
     }
 
+    /** Releases this site's changes to Core or a customized module (needs the GitHub module and push access). */
+    public function release(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['package' => ['nullable', 'string'], 'level' => ['required', 'in:patch,minor'], 'message' => ['required', 'string', 'max:200']]);
+        $package = $data['package'] ?? null;
+        abort_if($package !== null && ! isset(DistrictBranch::copies()[$package]), 404);
+        abort_unless(app()->bound(\App\Updates\GitCredentials::class) && app(\App\Updates\GitCredentials::class)->canRelease($package), 403);
+        if (UpdateJob::busy()) {
+            return back()->withErrors(['updates' => __('An install or update is already running.')]);
+        }
+        UpdateJob::release($package, $data['level'], $data['message']);
+
+        return back()->with('district_status', __('Releasing your changes to :name.', ['name' => $package ?? __('Core')]));
+    }
+
     public function dismissSetAside(Request $request): RedirectResponse
     {
         DistrictBranch::saveSetAside((string) $request->input('target', 'core'), null);

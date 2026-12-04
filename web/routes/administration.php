@@ -36,6 +36,7 @@ Route::middleware(['auth', 'can:administration'])->prefix('administration')->gro
     Route::post('/rebuild', [UpdatesController::class, 'rebuild'])->name('administration.rebuild');
     Route::post('/district/official', [UpdatesController::class, 'official'])->name('administration.district.official');
     Route::post('/updates/anyway', [UpdatesController::class, 'anyway'])->name('administration.updates.anyway');
+    Route::post('/district/release', [UpdatesController::class, 'release'])->name('administration.district.release');
     Route::post('/district/dismiss', [UpdatesController::class, 'dismissSetAside'])->name('administration.district.dismiss');
 
     Route::post('/overrides', [OverridesController::class, 'create'])->name('administration.overrides.create');
