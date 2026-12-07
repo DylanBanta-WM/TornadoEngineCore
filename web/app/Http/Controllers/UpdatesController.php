@@ -87,6 +87,21 @@ class UpdatesController extends Controller
         return back()->with('district_status', __('Releasing your changes to :name.', ['name' => $package ?? __('Core')]));
     }
 
+    /** Suggests this site's changes to Core or a customized module as a pull request (GitHub module; no push access needed). */
+    public function suggest(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['package' => ['nullable', 'string'], 'message' => ['required', 'string', 'max:200']]);
+        $package = $data['package'] ?? null;
+        abort_if($package !== null && ! isset(DistrictBranch::copies()[$package]), 404);
+        abort_unless(app()->bound(\App\Updates\GitSuggestions::class) && app(\App\Updates\GitSuggestions::class)->canSuggest($package), 403);
+        if (UpdateJob::busy()) {
+            return back()->withErrors(['updates' => __('An install or update is already running.')]);
+        }
+        UpdateJob::suggest($package, $data['message']);
+
+        return back()->with('district_status', __('Suggesting your changes to :name. The pull request\'s link shows here when it\'s open.', ['name' => $package ?? __('Core')]));
+    }
+
     public function dismissSetAside(Request $request): RedirectResponse
     {
         DistrictBranch::saveSetAside((string) $request->input('target', 'core'), null);

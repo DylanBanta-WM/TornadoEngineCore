@@ -6902,16 +6902,16 @@
         },
         {
             "name": "tornado-engine/broker",
-            "version": "v0.16.2",
+            "version": "v0.16.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/DylanBanta-WM/TornadoEngine-Broker.git",
-                "reference": "746554582f6ab13a00e3b35da29de0d7c8fdcc8c"
+                "reference": "2d45662607e37c211e04980fc2039574b7313a53"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Broker/zipball/746554582f6ab13a00e3b35da29de0d7c8fdcc8c",
-                "reference": "746554582f6ab13a00e3b35da29de0d7c8fdcc8c",
+                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Broker/zipball/2d45662607e37c211e04980fc2039574b7313a53",
+                "reference": "2d45662607e37c211e04980fc2039574b7313a53",
                 "shasum": ""
             },
             "require": {
@@ -6946,22 +6946,22 @@
             "description": "Tornado Engine core-module: people in chosen roles reach Claude only as pseudonyms.",
             "support": {
                 "issues": "https://github.com/DylanBanta-WM/TornadoEngine-Broker/issues",
-                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Broker/tree/v0.16.2"
+                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Broker/tree/v0.16.3"
             },
-            "time": "2026-11-23T15:00:04+00:00"
+            "time": "2026-12-04T18:28:46+00:00"
         },
         {
             "name": "tornado-engine/chat",
-            "version": "v0.24.0",
+            "version": "v0.24.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/DylanBanta-WM/TornadoEngine-Chat.git",
-                "reference": "716a6f5e35647c59a9175446e49ddc9c306a1a6d"
+                "reference": "1ce99c97d8a93bf2d151086eab0aa5cccb57744d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Chat/zipball/716a6f5e35647c59a9175446e49ddc9c306a1a6d",
-                "reference": "716a6f5e35647c59a9175446e49ddc9c306a1a6d",
+                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Chat/zipball/1ce99c97d8a93bf2d151086eab0aa5cccb57744d",
+                "reference": "1ce99c97d8a93bf2d151086eab0aa5cccb57744d",
                 "shasum": ""
             },
             "require": {
@@ -6996,9 +6996,9 @@
             "description": "Tornado Engine core-module: talk with Claude from the website, and have it build new tools as modules.",
             "support": {
                 "issues": "https://github.com/DylanBanta-WM/TornadoEngine-Chat/issues",
-                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Chat/tree/v0.24.0"
+                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Chat/tree/v0.24.3"
             },
-            "time": "2026-12-04T15:06:36+00:00"
+            "time": "2026-12-07T13:42:29+00:00"
         },
         {
             "name": "tornado-engine/cron",
@@ -7191,16 +7191,16 @@
         },
         {
             "name": "tornado-engine/notifications",
-            "version": "v0.4.0",
+            "version": "v0.4.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/DylanBanta-WM/TornadoEngine-Notifications.git",
-                "reference": "18bed9a9ce53c78a4ebe98ae5839ff33701018f2"
+                "reference": "b47b428a5c57eaca4cdd9c23868db00dc3760d60"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Notifications/zipball/18bed9a9ce53c78a4ebe98ae5839ff33701018f2",
-                "reference": "18bed9a9ce53c78a4ebe98ae5839ff33701018f2",
+                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Notifications/zipball/b47b428a5c57eaca4cdd9c23868db00dc3760d60",
+                "reference": "b47b428a5c57eaca4cdd9c23868db00dc3760d60",
                 "shasum": ""
             },
             "require": {
@@ -7232,9 +7232,9 @@
             "description": "Tornado Engine core-module: the notification bell in the menu bar, with modules still to be set up.",
             "support": {
                 "issues": "https://github.com/DylanBanta-WM/TornadoEngine-Notifications/issues",
-                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Notifications/tree/v0.4.0"
+                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Notifications/tree/v0.4.1"
             },
-            "time": "2026-11-24T16:16:09+00:00"
+            "time": "2026-12-07T13:42:27+00:00"
         },
         {
             "name": "tornado-engine/uploads",

@@ -108,6 +108,7 @@ class UpdatesTest extends TestCase
             "*'status' '--porcelain'*" => Process::result(''),
             "*'log' '--reverse'*" => Process::result("abc123\t2026-11-24T10:00:00+00:00\tOur change\n"),
             "*'rebase' '--onto'*" => Process::result('', 'CONFLICT', 1),
+            "*'merge-tree'*" => Process::result('', 'CONFLICT', 1),
             "*'cherry-pick' 'abc123'*" => Process::result('', 'CONFLICT', 1),
             '*' => Process::result(''),
         ]);
@@ -340,5 +341,31 @@ class UpdatesTest extends TestCase
         $job = UpdateJob::latest('id')->first();
         $this->assertSame(['release', null, 'minor', 'Greetings say hi', $admin->id], [$job->kind, $job->package, $job->version, $job->message, $job->user_id]);
         $this->assertSame('Release Core', $job->label());
+    }
+
+    public function test_people_who_cant_release_can_suggest_your_changes_instead(): void
+    {
+        Setting::put('district.commits', json_encode(['base' => 'v0.7.0', 'commits' => [['hash' => 'a1', 'message' => 'Changes made by Chat (run 12)', 'date' => now()->toIso8601String()]]]));
+        $admin = $this->admin();
+        $this->actingAs($admin)->post('/administration/district/suggest', ['message' => 'Hi'])->assertForbidden();
+
+        $this->app->instance(\App\Updates\GitSuggestions::class, new class implements \App\Updates\GitSuggestions
+        {
+            public function canSuggest(?string $package): bool { return true; }
+
+            public function fork(UpdateJob $job, string $official): string { return ''; }
+
+            public function propose(UpdateJob $job, string $official, string $branch, string $title, string $body): string { return ''; }
+        });
+        $this->actingAs($admin)->get('/settings/updates')->assertSee('Suggest to the official version')->assertDontSee('Release these changes');
+        $this->actingAs($admin)->post('/administration/district/suggest', ['message' => 'Greetings say hi'])->assertSessionHas('district_status');
+
+        $job = UpdateJob::latest('id')->first();
+        $this->assertSame(['suggest', null, 'Greetings say hi', $admin->id], [$job->kind, $job->package, $job->message, $job->user_id]);
+
+        // Once it's open, the page links it.
+        $job->update(['status' => 'done']);
+        \App\Updates\DistrictBranch::saveSuggested('core', ['url' => 'https://github.com/official/core/pull/7', 'head' => 'a1', 'at' => now()->toIso8601String()]);
+        $this->actingAs($admin)->get('/settings/updates')->assertSee('https://github.com/official/core/pull/7')->assertDontSee('Changes made since then');
     }
 }

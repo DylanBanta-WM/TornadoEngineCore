@@ -13,6 +13,8 @@
         $parts[$target]['set_aside'] = $setAside[$target] ?? null;
     }
     $credentials = app()->bound(\App\Updates\GitCredentials::class) ? app(\App\Updates\GitCredentials::class) : null;
+    $suggestions = app()->bound(\App\Updates\GitSuggestions::class) ? app(\App\Updates\GitSuggestions::class) : null;
+    $suggested = \App\Updates\DistrictBranch::suggested();
     $parts = array_filter($parts, fn ($part) => $part['package'] || $part['commits'] || $part['held'] || $part['set_aside']);
 @endphp
 
@@ -75,6 +77,16 @@
                             </li>
                         @endforeach
                     </ul>
+                    @if ($suggestion = $suggested[$target] ?? null)
+                        @php($since = collect($part['commits'])->search(fn ($commit) => $commit['hash'] === $suggestion['head']))
+                        <p class="text-gray-600 dark:text-gray-400">
+                            {!! __('Suggested to the official version in :link.', ['link' => '<a href="'.e($suggestion['url']).'" target="_blank" rel="noopener" class="font-medium text-indigo-600 dark:text-indigo-400 underline">'.e(__('a pull request')).'</a>']) !!}
+                            @if ($since !== false && $since < count($part['commits']) - 1)
+                                {{ __('Changes made since then aren\'t in it.') }}
+                            @endif
+                            {{ __('Once it\'s released, the next update brings this site onto it.') }}
+                        </p>
+                    @endif
                     @if ($credentials?->canRelease($part['package']))
                         <details class="rounded-md border border-gray-200 dark:border-gray-700 px-4 py-3">
                             <summary class="cursor-pointer font-medium text-gray-900 dark:text-gray-100">{{ __('Release these changes') }}</summary>
@@ -93,6 +105,24 @@
                                         <option value="minor">{{ __('Minor: new features') }}</option>
                                     </select>
                                     <x-primary-button>{{ __('Release') }}</x-primary-button>
+                                </div>
+                            </form>
+                        </details>
+                    @elseif ($suggestions?->canSuggest($part['package']))
+                        <details class="rounded-md border border-gray-200 dark:border-gray-700 px-4 py-3">
+                            <summary class="cursor-pointer font-medium text-gray-900 dark:text-gray-100">{{ __('Suggest to the official version') }}</summary>
+                            <p class="mt-2 text-gray-600 dark:text-gray-400">{{ __('Your GitHub account can\'t release :name, so this opens a pull request for its maintainers to look at. This site keeps your changes meanwhile.', ['name' => $part['name']]) }}</p>
+                            <form method="POST" action="{{ route('administration.district.suggest') }}" class="mt-3 space-y-3">
+                                @csrf
+                                @if ($part['package'])
+                                    <input type="hidden" name="package" value="{{ $part['package'] }}">
+                                @endif
+                                <div>
+                                    <x-input-label for="suggest-message-{{ $target }}" :value="__('What changed (one line)')" />
+                                    <x-text-input id="suggest-message-{{ $target }}" name="message" class="mt-1 block w-full" maxlength="200" required />
+                                </div>
+                                <div class="flex justify-end">
+                                    <x-primary-button>{{ __('Suggest') }}</x-primary-button>
                                 </div>
                             </form>
                         </details>

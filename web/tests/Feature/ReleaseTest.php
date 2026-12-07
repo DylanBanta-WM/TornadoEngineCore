@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Updates\DistrictBranch;
+use App\Updates\GitSuggestions;
 use App\Updates\Release;
 use App\Updates\UpdateJob;
 use App\Updates\Updater;
@@ -209,5 +210,118 @@ class ReleaseTest extends TestCase
         $this->assertSame('v1.0.1', (new DistrictBranch($this->site))->officialBase());
         $this->assertSame([], DistrictBranch::rememberedModules()['tornado-engine/notes']['commits']);
         Process::assertRan(fn ($process) => $process->command === ['composer', 'require', 'tornado-engine/notes:1.0.1', '--update-with-dependencies', '--no-interaction', '--no-progress', '--ignore-platform-req=ext-*']);
+    }
+
+    /** A pretend GitHub: the fork is another bare repository, and the pull request is only written down. */
+    private function suggestions(): GitSuggestions
+    {
+        $fork = "{$this->dir}/fork.git";
+        Process::run(['git', 'clone', '-q', '--bare', $this->official, $fork])->throw();
+
+        return new class($fork) implements GitSuggestions
+        {
+            public array $proposed = [];
+
+            public function __construct(public string $fork) {}
+
+            public function canSuggest(?string $package): bool
+            {
+                return true;
+            }
+
+            public function fork(UpdateJob $job, string $official): string
+            {
+                return $this->fork;
+            }
+
+            public function propose(UpdateJob $job, string $official, string $branch, string $title, string $body): string
+            {
+                $this->proposed = compact('official', 'branch', 'title', 'body');
+
+                return 'https://github.com/official/core/pull/7';
+            }
+        };
+    }
+
+    public function test_changes_are_suggested_from_a_fork_and_the_site_keeps_them(): void
+    {
+        $this->start($this->core());
+        $this->files($this->site, ['web/app/Greeting.php' => "<?php\n\nreturn 'Hi';\n", 'web/local/local.css' => "body{}\n"]);
+        $suggestions = $this->suggestions();
+
+        $release = new Release($this->site, UpdateJob::suggest(null, 'Greetings say hi'));
+        $this->assertSame('https://github.com/official/core/pull/7', $release->suggest($suggestions));
+
+        // A branch on the fork, on top of official main, with only the code: no version, no tag.
+        $branch = $suggestions->proposed['branch'];
+        $this->assertStringStartsWith('tornado-engine/suggest-', $branch);
+        $this->assertSame('Greetings say hi', $suggestions->proposed['title']);
+        $this->assertStringContainsString('v1.0.0', $suggestions->proposed['body']);
+        $this->assertStringContainsString("'Hi'", $this->git($suggestions->fork, 'show', "{$branch}:web/app/Greeting.php"));
+        $this->assertStringContainsString("'1.0.0'", $this->git($suggestions->fork, 'show', "{$branch}:web/config/tornado.php"));
+        $this->assertStringNotContainsString('web/local', $this->git($suggestions->fork, 'ls-tree', '-r', '--name-only', $branch));
+        $this->assertSame("v1.0.0\n", $this->git($this->official, 'tag', '-l'));
+        $this->assertSame('', trim($this->git($this->official, 'branch', '--list', 'tornado-engine/*')));
+
+        // The site is as it was, with its change recorded.
+        $district = new DistrictBranch($this->site);
+        $this->assertSame('v1.0.0', $district->officialBase());
+        $this->assertCount(1, $district->commits());
+        $this->assertSame(trim($this->git($this->site, 'rev-parse', 'HEAD')), $release->head());
+    }
+
+    public function test_the_updater_suggests_a_customized_modules_changes(): void
+    {
+        $modules = "{$this->dir}/modules";
+        $this->site = "{$modules}/notes";
+        $this->start(['composer.json' => json_encode(['name' => 'tornado-engine/notes'], JSON_PRETTY_PRINT)."\n", 'src/Notes.php' => "<?php\n"]);
+        $this->files($this->site, ['src/Notes.php' => "<?php\n// more\n"]);
+        config(['tornado.updater.modules_path' => $modules]);
+        $this->app->instance(GitSuggestions::class, $suggestions = $this->suggestions());
+        Process::fake(["'composer' *" => Process::result(), "'php' *" => Process::result()]);
+
+        $job = UpdateJob::suggest('tornado-engine/notes', 'More notes');
+        app(Updater::class)->run($job);
+
+        $this->assertSame('done', $job->refresh()->status, (string) $job->log);
+        $this->assertSame('https://github.com/official/core/pull/7', $job->repository);
+        $this->assertSame('Suggest changes to tornado-engine/notes', $job->label());
+        $this->assertSame('https://github.com/official/core/pull/7', DistrictBranch::suggested()['tornado-engine/notes']['url']);
+        $this->assertCount(1, DistrictBranch::rememberedModules()['tornado-engine/notes']['commits']);
+        // Nothing on this site changed, so nothing was installed.
+        Process::assertNotRan(fn ($process) => ($process->command[0] ?? null) === 'composer');
+    }
+
+    public function test_an_update_with_the_suggested_changes_released_brings_the_site_onto_it(): void
+    {
+        $this->start($this->core());
+        // Two steps on this site: the second changes the first.
+        $this->files($this->site, ['web/app/Greeting.php' => "<?php\n\nreturn 'Hi';\n"]);
+        (new DistrictBranch($this->site))->record('Greetings say hi (run 1)');
+        $this->files($this->site, ['web/app/Greeting.php' => "<?php\n\nreturn 'Hi there';\n", 'web/local/local.css' => "body{}\n"]);
+        (new DistrictBranch($this->site))->record('Greetings say more (run 2)');
+        DistrictBranch::saveSuggested('core', ['url' => 'https://github.com/official/core/pull/7', 'head' => null, 'at' => now()->toIso8601String()]);
+
+        // The maintainers released it, squashed into one change, with a fix of their own.
+        $other = "{$this->dir}/other";
+        Process::run(['git', 'clone', '-q', $this->official, $other])->throw();
+        $this->files($other, ['web/app/Greeting.php' => "<?php\n\nreturn 'Hi there';\n", 'web/app/Other.php' => "<?php\n\nreturn 1;\n"]);
+        $this->git($other, 'add', '-A');
+        $this->git($other, 'commit', '-qm', 'Core 1.0.1: Greetings say more');
+        $this->git($other, 'tag', 'v1.0.1');
+        $this->git($other, 'push', '-q', 'origin', 'main', 'v1.0.1');
+        $this->git($this->site, 'fetch', '-q', 'origin', '--tags');
+
+        $district = new DistrictBranch($this->site);
+        $this->assertSame([], $district->update('v1.0.1', false));
+
+        // On v1.0.1, with only what's the site's own left (its override), and the suggestion done with.
+        $this->assertSame('v1.0.1', $district->officialBase());
+        $this->assertSame("<?php\n\nreturn 'Hi there';\n", file_get_contents("{$this->site}/web/app/Greeting.php"));
+        $this->assertFileExists("{$this->site}/web/app/Other.php");
+        $this->assertFileExists("{$this->site}/web/local/local.css");
+        $this->assertSame(['Your changes, brought onto v1.0.1'], array_column($district->commits(), 'message'));
+        $district->remember();
+        $this->assertArrayNotHasKey('core', DistrictBranch::suggested()); // only the override is left, which isn't suggested
     }
 }

@@ -141,6 +141,12 @@ class DistrictBranch
         }
         $this->run(['rebase', '--abort']);
 
+        // The changes one by one clash, but all together they may not: for example when they were suggested and
+        // the official version now has them (or some of them), only the steps in between clash.
+        if ($this->together($tag, $base)) {
+            return [];
+        }
+
         if (! $anyway) {
             throw new RuntimeException(__('Your district\'s changes clash with :tag, so it wasn\'t updated. Update anyway to set aside the changes that don\'t fit (they\'re kept, and Chat can redo them), or redo them first.', ['tag' => $tag]));
         }
@@ -159,6 +165,26 @@ class DistrictBranch
     }
 
     /**
+     * Moves onto $tag with the district's changes since $base as one commit, if they fit all together (or the
+     * tag has them all already: then no commit). Whether it did.
+     */
+    private function together(string $tag, string $base): bool
+    {
+        $merge = $this->run(['merge-tree', '--write-tree', "--merge-base={$base}", $tag, 'HEAD']);
+        if (! $merge->successful()) {
+            return false;
+        }
+        $tree = trim(strtok($merge->output(), "\n"));
+        $this->git(['reset', '-q', '--hard', $tag]);
+        if ($tree !== trim($this->git(['rev-parse', "{$tag}^{tree}"]))) {
+            $commit = trim($this->git(['commit-tree', $tree, '-p', $tag, '-m', __('Your changes, brought onto :tag', ['tag' => $tag])]));
+            $this->git(['reset', '-q', '--hard', $commit]);
+        }
+
+        return true;
+    }
+
+    /**
      * Saves what the website shows (Settings → Updates): the district's changes and the release they sit on, for
      * Core or (with $package) a customized module. Only the updater can see the repositories, so it writes this down.
      */
@@ -171,8 +197,15 @@ class DistrictBranch
                 $this->run(['log', '--format=%H', "{$summary['base']}..HEAD", '--', ...Release::corePathspecs()])->output())
             )));
             Setting::put('district.commits', json_encode($summary));
+            // Nothing left to suggest (it was released, or the suggestion was): done with.
+            if ($summary['releasable'] === 0) {
+                self::saveSuggested('core', null);
+            }
 
             return;
+        }
+        if ($summary['commits'] === []) {
+            self::saveSuggested($package, null);
         }
         $modules = self::rememberedModules();
         $modules[$package] = $summary;
@@ -236,6 +269,25 @@ class DistrictBranch
         $all[$target] = $entry;
         $all = array_filter($all);
         Setting::put('district.set_aside', $all ? json_encode($all) : null);
+    }
+
+    /**
+     * Changes suggested as pull requests, by what they were in ('core' or a package): the pull request, and the
+     * commit the site was on then (changes after it weren't suggested).
+     *
+     * @return array<string, array{url: string, head: ?string, at: string}>
+     */
+    public static function suggested(): array
+    {
+        return json_decode((string) Setting::get('district.suggested'), true) ?: [];
+    }
+
+    public static function saveSuggested(string $target, ?array $entry): void
+    {
+        $all = self::suggested();
+        $all[$target] = $entry;
+        $all = array_filter($all);
+        Setting::put('district.suggested', $all ? json_encode($all) : null);
     }
 
     /** @return array{base: ?string, commits: list<array{hash: string, message: string, date: string}>} */

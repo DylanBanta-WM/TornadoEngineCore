@@ -48,6 +48,23 @@ class UpdateJob extends Model
         ]);
     }
 
+    /**
+     * Suggests this site's changes to Core (no package) or to a module it customized, when it can't release them: a
+     * pull request to the official repository from the person's copy of it. Afterwards the job's repository is the
+     * pull request's address.
+     */
+    public static function suggest(?string $package, string $message, ?int $userId = null): self
+    {
+        return self::create([
+            'kind' => 'suggest',
+            'status' => 'queued',
+            'package' => $package,
+            'version' => '',
+            'message' => $message,
+            'user_id' => $userId ?? auth()->id(),
+        ]);
+    }
+
     /** Uninstalls a module. A repository (vcs URL) is taken out of composer.local.json too. */
     public static function remove(string $package, bool $deleteData = false, ?string $repository = null): self
     {
@@ -95,6 +112,7 @@ class UpdateJob extends Model
         return match ($this->kind) {
             'core' => __('Tornado Engine Core :version', ['version' => $this->version]),
             'undo' => __('Undo Chat\'s changes'),
+            'suggest' => __('Suggest changes to :name', ['name' => $this->package ?: __('Core')]),
             'release' => preg_match('/^\d/', (string) $this->version)
                 ? __('Release :name :version', ['name' => $this->package ?: __('Core'), 'version' => $this->version])
                 : __('Release :name', ['name' => $this->package ?: __('Core')]),

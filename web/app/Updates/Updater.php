@@ -25,6 +25,7 @@ class Updater
         $this->total = 4 + match ($job->kind) {
             'core', 'release' => 7,
             'customize' => 3,
+            'suggest' => 0,
             'official', 'undo' => 1,
             'remove' => $job->delete_data ? 2 : 1,
             default => 1,
@@ -36,13 +37,17 @@ class Updater
             match ($job->kind) {
                 'core' => $this->core($job, $notes),
                 'release' => $this->release($job, $notes),
+                'suggest' => $this->suggest($job),
                 'undo' => $this->undo($job),
                 'customize' => $this->customize($job),
                 'official' => $this->official($job),
                 'remove' => $this->remove($job),
                 default => $this->module($job),
             };
-            $this->finish($job, $notes);
+            // A suggestion changes nothing on this site, so there's nothing to finish.
+            if ($job->kind !== 'suggest') {
+                $this->finish($job, $notes);
+            }
             $job->update(['status' => 'done', 'progress' => 100, 'notes' => $notes, 'finished_at' => now()]);
             if ($notes) {
                 Rebuild::markNeeded();
@@ -95,6 +100,31 @@ class Updater
         } else {
             $this->step($job, ['composer', 'install', '--no-interaction', '--no-progress', '--ignore-platform-req=ext-*']);
         }
+    }
+
+    /**
+     * Suggests this site's changes to Core or a customized module as a pull request (see Release::suggest()). The
+     * site stays as it is; DistrictBranch::suggested() remembers it, so the Updates page can show it.
+     */
+    private function suggest(UpdateJob $job): void
+    {
+        $core = ! $job->package;
+        $folder = $core ? null : (DistrictBranch::copies()[$job->package] ?? self::workingCopy($job->package));
+        if (! $core && ! $folder) {
+            throw new RuntimeException(__(':package has no working copy in web/modules, so there\'s nothing of this site\'s to suggest.', ['package' => $job->package]));
+        }
+        if (! app()->bound(GitSuggestions::class)) {
+            throw new RuntimeException(__('Suggesting changes needs the GitHub module.'));
+        }
+        $repo = $core ? config('tornado.repository_path') : DistrictBranch::modules($folder);
+        $credentials = app()->bound(GitCredentials::class) ? app(GitCredentials::class) : null;
+
+        $release = new Release($repo, $job, $credentials);
+        $url = $release->suggest(app(GitSuggestions::class));
+        $job->update(['repository' => $url]);
+        $job->addToLog("\n".__('Suggested: :url', ['url' => $url])."\n");
+        DistrictBranch::saveSuggested($core ? 'core' : $job->package, ['url' => $url, 'head' => $release->head(), 'at' => now()->toIso8601String()]);
+        app(DistrictBranch::class, ['repo' => $repo])->remember($core ? null : $job->package);
     }
 
     /** A module's git working copy in web/modules (for example one cloned to work on before Core 0.40), if there is one. */

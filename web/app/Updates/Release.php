@@ -31,6 +31,11 @@ class Release
     /** What's left on the server after the release (a patch), worked out before it. */
     private string $leftover = '';
 
+    /** The official version the site's changes are on top of. */
+    private string $base = '';
+
+    private ?string $head = null;
+
     public function __construct(private string $repo, private UpdateJob $job, private ?GitCredentials $credentials = null) {}
 
     private function core(): bool
@@ -45,13 +50,77 @@ class Release
         if (! in_array($level, ['patch', 'minor'], true)) {
             throw new RuntimeException(__('A release is either patch (fixes, wording) or minor (new features, or changes that need a step on other sites).'));
         }
+        $patch = $this->changes(__('Changes made on this server before releasing'));
+
+        $remote = $this->remote();
+        $withAuth = $this->auth($remote);
+        $this->fetchOfficial($remote, $withAuth);
+
+        $version = null;
+        $this->onOfficialMain($patch, function (string $tree) use (&$version, $remote, $withAuth) {
+            $version = $this->nextVersion();
+            $this->setVersion($tree, $version);
+            if ($this->core() && config('tornado.release.lock', true)) {
+                $this->lock($tree);
+            }
+            $this->commit($tree, "{$this->name()} {$version}: ".trim((string) $this->job->message));
+            $this->git(['-C', $tree, 'tag', "v{$version}"]);
+            $this->log(__('Publishing :name :version.', ['name' => $this->name(), 'version' => $version]));
+            $this->git([...$withAuth, '-C', $tree, 'push', '-q', $remote, 'HEAD:refs/heads/main', "refs/tags/v{$version}"]);
+        });
+
+        return "v{$version}";
+    }
+
+    /**
+     * Suggests this site's changes to an official repository it can't push to: one commit on top of the official
+     * main branch, pushed to a branch on the person's copy (fork), and a pull request. The site stays as it is; once
+     * the suggestion is released, the next update brings the site onto it (DistrictBranch::update()).
+     *
+     * @return string the pull request's address
+     */
+    public function suggest(GitSuggestions $suggestions): string
+    {
+        $patch = $this->changes(__('Changes made on this server before suggesting them'));
+        $this->head = trim($this->git(['rev-parse', 'HEAD']));
+
+        $official = $this->remote();
+        $this->fetchOfficial($official, $this->auth($official));
+        $this->log(__('Getting a copy of :name on GitHub to suggest from.', ['name' => $this->name()]));
+        $fork = $suggestions->fork($this->job, $official);
+        $branch = 'tornado-engine/suggest-'.now()->format('Ymd-His');
+
+        $this->onOfficialMain($patch, function (string $tree) use ($fork, $branch) {
+            $this->commit($tree, trim((string) $this->job->message));
+            $this->log(__('Pushing the changes to :branch.', ['branch' => $branch]));
+            $this->git([...$this->auth($fork), '-C', $tree, 'push', '-q', '--force', $fork, "HEAD:refs/heads/{$branch}"]);
+        });
+
+        $body = __('Suggested from a Tornado Engine site, where these changes are on top of :base.', ['base' => $this->base]);
+
+        return $suggestions->propose($this->job, $official, $branch, trim((string) $this->job->message), $body);
+    }
+
+    /** The commit the site was on when it suggested its changes (after recording what wasn't committed yet). */
+    public function head(): ?string
+    {
+        return $this->head;
+    }
+
+    /**
+     * What this site changed since its official version, as a patch, checked for secrets. Also works out what
+     * stays on the server (leftover()).
+     */
+    private function changes(string $recordMessage): string
+    {
         if (trim((string) $this->job->message) === '') {
             throw new RuntimeException(__('Say in one line what changed: it\'s the release\'s commit message.'));
         }
 
         $district = new DistrictBranch($this->repo);
-        $district->record(__('Changes made on this server before releasing'));
-        $base = $district->officialBase() ?? throw new RuntimeException(__('Couldn\'t tell which official version this is on.'));
+        $district->record($recordMessage);
+        $this->base = $district->officialBase() ?? throw new RuntimeException(__('Couldn\'t tell which official version this is on.'));
+        $base = $this->base;
 
         $patch = $this->git(['diff', '--binary', $base, 'HEAD', '--', ...$this->released()]);
         // Core leaves behind anything outside its folders, and the overrides inside them (git can't say both in one go).
@@ -64,12 +133,26 @@ class Release
         }
         $this->checkSecrets($patch);
 
-        $remote = $this->remote();
-        $auth = $this->credentials?->header($this->job, $remote);
-        $withAuth = $auth ? ['-c', "http.extraHeader={$auth}"] : [];
+        return $patch;
+    }
+
+    /** @return list<string> git options that sign in to $url, if the credentials have a way to */
+    private function auth(string $url): array
+    {
+        $header = $this->credentials?->header($this->job, $url);
+
+        return $header ? ['-c', "http.extraHeader={$header}"] : [];
+    }
+
+    private function fetchOfficial(string $remote, array $withAuth): void
+    {
         $this->log(__('Getting the newest official version.'));
         $this->git([...$withAuth, 'fetch', '-q', $remote, '+refs/heads/main:refs/remotes/release/main', '+refs/tags/*:refs/tags/*']);
+    }
 
+    /** Puts $patch on the official main branch in a scratch worktree, and runs $then there. */
+    private function onOfficialMain(string $patch, callable $then): void
+    {
         $tree = sys_get_temp_dir().'/tornado-release-'.uniqid();
         $this->git(['worktree', 'add', '-q', '--detach', $tree, 'refs/remotes/release/main']);
         try {
@@ -77,27 +160,20 @@ class Release
             if (! $this->run(['-C', $tree, 'apply', '--3way', '--index', "{$tree}.patch"])->successful()) {
                 throw new RuntimeException(__('The official version has newer changes that clash with this site\'s, so nothing was released. Bring them together first (update, then redo what was set aside), and release again.'));
             }
-
-            $version = $this->nextVersion();
-            $this->setVersion($tree, $version);
-            if ($this->core() && config('tornado.release.lock', true)) {
-                $this->lock($tree);
-            }
-
-            $name = $this->credentials?->name($this->job) ?: 'Tornado Engine';
-            $email = $name === 'Tornado Engine' ? 'tornado-engine@localhost' : "{$name}@users.noreply.github.com";
-            $this->git(['-C', $tree, 'add', '-A']);
-            $this->git(['-C', $tree, '-c', "user.name={$name}", '-c', "user.email={$email}", 'commit', '-q', '-m', "{$this->name()} {$version}: ".trim((string) $this->job->message)]);
-            $this->git(['-C', $tree, 'tag', "v{$version}"]);
-            $this->log(__('Publishing :name :version.', ['name' => $this->name(), 'version' => $version]));
-            $this->git([...$withAuth, '-C', $tree, 'push', '-q', $remote, 'HEAD:refs/heads/main', "refs/tags/v{$version}"]);
+            $then($tree);
         } finally {
             $this->run(['worktree', 'remove', '--force', $tree]);
             File::delete("{$tree}.patch");
             File::deleteDirectory($tree);
         }
+    }
 
-        return "v{$version}";
+    private function commit(string $tree, string $message): void
+    {
+        $name = $this->credentials?->name($this->job) ?: 'Tornado Engine';
+        $email = $name === 'Tornado Engine' ? 'tornado-engine@localhost' : "{$name}@users.noreply.github.com";
+        $this->git(['-C', $tree, 'add', '-A']);
+        $this->git(['-C', $tree, '-c', "user.name={$name}", '-c', "user.email={$email}", 'commit', '-q', '-m', $message]);
     }
 
     /** What stays on the server (a patch to put back on top of the new version). */
