@@ -7097,16 +7097,16 @@
         },
         {
             "name": "tornado-engine/module-finder",
-            "version": "v0.12.5",
+            "version": "v0.13.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/DylanBanta-WM/TornadoEngine-Module-Finder.git",
-                "reference": "8fe37a53338a38ddb2923eab73bbfb2eee184c61"
+                "reference": "223478c9817c71f8f951ca45bc68a2dfe2441d32"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Module-Finder/zipball/8fe37a53338a38ddb2923eab73bbfb2eee184c61",
-                "reference": "8fe37a53338a38ddb2923eab73bbfb2eee184c61",
+                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Module-Finder/zipball/223478c9817c71f8f951ca45bc68a2dfe2441d32",
+                "reference": "223478c9817c71f8f951ca45bc68a2dfe2441d32",
                 "shasum": ""
             },
             "require": {
@@ -7123,7 +7123,7 @@
                     "core-module": true
                 },
                 "branch-alias": {
-                    "dev-main": "0.12.x-dev"
+                    "dev-main": "0.13.x-dev"
                 }
             },
             "autoload": {
@@ -7138,9 +7138,9 @@
             "description": "Tornado Engine core-module: finds modules on GitHub, and installs and updates them from the /modules page.",
             "support": {
                 "issues": "https://github.com/DylanBanta-WM/TornadoEngine-Module-Finder/issues",
-                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Module-Finder/tree/v0.12.5"
+                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Module-Finder/tree/v0.13.0"
             },
-            "time": "2026-11-24T15:17:48+00:00"
+            "time": "2026-12-07T13:50:36+00:00"
         },
         {
             "name": "tornado-engine/nav",
