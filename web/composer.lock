@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "83feaa88f72a67f5e042a3a988872535",
+    "content-hash": "39d49930b2a0a6899ec9990f38a189c7",
     "packages": [
         {
             "name": "anthropic-ai/sdk",
@@ -6902,16 +6902,16 @@
         },
         {
             "name": "tornado-engine/broker",
-            "version": "v0.16.3",
+            "version": "v0.17.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/DylanBanta-WM/TornadoEngine-Broker.git",
-                "reference": "2d45662607e37c211e04980fc2039574b7313a53"
+                "reference": "26eb2854e565fbf8a2fa25861da6969275a2031e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Broker/zipball/2d45662607e37c211e04980fc2039574b7313a53",
-                "reference": "2d45662607e37c211e04980fc2039574b7313a53",
+                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Broker/zipball/26eb2854e565fbf8a2fa25861da6969275a2031e",
+                "reference": "26eb2854e565fbf8a2fa25861da6969275a2031e",
                 "shasum": ""
             },
             "require": {
@@ -6931,7 +6931,7 @@
                     "core-module": true
                 },
                 "branch-alias": {
-                    "dev-main": "0.16.x-dev"
+                    "dev-main": "0.17.x-dev"
                 }
             },
             "autoload": {
@@ -6946,22 +6946,22 @@
             "description": "Tornado Engine core-module: people in chosen roles reach Claude only as pseudonyms.",
             "support": {
                 "issues": "https://github.com/DylanBanta-WM/TornadoEngine-Broker/issues",
-                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Broker/tree/v0.16.3"
+                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Broker/tree/v0.17.0"
             },
-            "time": "2026-12-04T18:28:46+00:00"
+            "time": "2026-12-08T14:59:19+00:00"
         },
         {
             "name": "tornado-engine/chat",
-            "version": "v0.24.3",
+            "version": "v0.24.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/DylanBanta-WM/TornadoEngine-Chat.git",
-                "reference": "1ce99c97d8a93bf2d151086eab0aa5cccb57744d"
+                "reference": "41c92fdcf8ea2eb92ee6c2c388a4a9d161cf1c4c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Chat/zipball/1ce99c97d8a93bf2d151086eab0aa5cccb57744d",
-                "reference": "1ce99c97d8a93bf2d151086eab0aa5cccb57744d",
+                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Chat/zipball/41c92fdcf8ea2eb92ee6c2c388a4a9d161cf1c4c",
+                "reference": "41c92fdcf8ea2eb92ee6c2c388a4a9d161cf1c4c",
                 "shasum": ""
             },
             "require": {
@@ -6996,9 +6996,9 @@
             "description": "Tornado Engine core-module: talk with Claude from the website, and have it build new tools as modules.",
             "support": {
                 "issues": "https://github.com/DylanBanta-WM/TornadoEngine-Chat/issues",
-                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Chat/tree/v0.24.3"
+                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Chat/tree/v0.24.4"
             },
-            "time": "2026-12-07T13:42:29+00:00"
+            "time": "2026-12-08T14:59:23+00:00"
         },
         {
             "name": "tornado-engine/cron",
@@ -7238,22 +7238,22 @@
         },
         {
             "name": "tornado-engine/uploads",
-            "version": "v0.10.0",
+            "version": "v0.10.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/DylanBanta-WM/TornadoEngine-Uploads.git",
-                "reference": "3efff67eb13a495b586ec230def8f22d77aea34c"
+                "reference": "7f1a18609f43c68a6127315472e1fbceb1d8fb36"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Uploads/zipball/3efff67eb13a495b586ec230def8f22d77aea34c",
-                "reference": "3efff67eb13a495b586ec230def8f22d77aea34c",
+                "url": "https://api.github.com/repos/DylanBanta-WM/TornadoEngine-Uploads/zipball/7f1a18609f43c68a6127315472e1fbceb1d8fb36",
+                "reference": "7f1a18609f43c68a6127315472e1fbceb1d8fb36",
                 "shasum": ""
             },
             "require": {
                 "illuminate/support": "^13.0",
                 "php": "^8.4",
-                "tornado-engine/broker": ">=0.11"
+                "tornado-engine/broker": ">=0.17"
             },
             "type": "library",
             "extra": {
@@ -7281,9 +7281,9 @@
             "description": "Tornado Engine core-module: upload files, and give Claude filtered copies (text run through the broker; images only when marked as having no student information).",
             "support": {
                 "issues": "https://github.com/DylanBanta-WM/TornadoEngine-Uploads/issues",
-                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Uploads/tree/v0.10.0"
+                "source": "https://github.com/DylanBanta-WM/TornadoEngine-Uploads/tree/v0.10.1"
             },
-            "time": "2026-11-24T16:47:43+00:00"
+            "time": "2026-12-08T14:59:21+00:00"
         },
         {
             "name": "vlucas/phpdotenv",
